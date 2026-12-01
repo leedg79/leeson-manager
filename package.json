@@ -1,0 +1,7 @@
+{
+  "name": "lesson-manager",
+  "private": true,
+  "type": "module",
+  "description": "LESSON MANAGER 레슨 과제 관리·연습 PWA (앱 실행에는 필요 없음, 개발용 테스트 설정)",
+  "scripts": { "test": "node --test tests/*.test.mjs" }
+}
