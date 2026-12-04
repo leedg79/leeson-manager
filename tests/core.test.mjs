@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { fmtDur, fmtClock, fmtDate, kindOf, addPractice, songTotal, allTotal, groupByDate, findSong, summary, songCount } from "../js/core.js";
+import { fmtDur, fmtClock, fmtDate, kindOf, addPractice, songTotal, allTotal, groupByDate, findSong, summary, songCount, practiceExport } from "../js/core.js";
 import { drumPattern } from "../js/audio/beat-player.js";
 import { GENRES } from "../js/genres.js";
 import { STYLES } from "../js/audio/backing.js";
@@ -47,4 +47,16 @@ test("드럼: 8개 장르의 모든 리듬이 소리를 냄", () => {
     assert.ok(p.events.length >= 8, st);
     assert.ok(p.events.every(e => e.part === "drums" && e.beat >= 0 && e.beat < 8), st);
   }
+});
+
+test("FRET LAB 내보내기: 연습한 곡만, 날짜별 합계", () => {
+  const songs = [
+    { id: "a", title: "Blues", date: "2026-12-01", files: [{ id: "f" }], practice: [{ day: "2026-12-01", sec: 600.4, n: 2 }, { day: "2026-12-02", sec: 0, n: 0 }] },
+    { id: "b", title: "새 곡", date: "2026-12-03", files: [], practice: [] },
+  ];
+  const out = practiceExport(songs, new Date("2026-12-04T00:00:00Z"));
+  assert.equal(out.app, "lesson-manager-practice");
+  assert.equal(out.songs.length, 1);
+  assert.deepEqual(out.songs[0], { id: "a", title: "Blues", date: "2026-12-01", practice: [{ day: "2026-12-01", sec: 600, n: 2 }] });
+  assert.equal(JSON.stringify(out).includes("files"), false);
 });

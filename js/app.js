@@ -1,13 +1,13 @@
 // LESSON MANAGER — 레슨 과제 관리와 연습 기록
 // 홈(전체 연습시간 · 날짜별 과제 폴더 · 새 과제 등록) → 곡을 누르면 바로 악보 연습 화면
 import * as DB from "./db.js";
-import { todayStr, fmtDate, fmtDur, fmtClock, kindOf, isPdf, songTotal, allTotal, songCount, addPractice, groupByDate, findSong, summary, uid } from "./core.js";
+import { practiceExport, todayStr, fmtDate, fmtDur, fmtClock, kindOf, isPdf, songTotal, allTotal, songCount, addPractice, groupByDate, findSong, summary, uid } from "./core.js";
 import { ScoreViewer } from "./viewer.js";
 import { GENRES, genreById, styleName } from "./genres.js";
 import * as Beat from "./audio/beat-player.js";
 import { unlockAudio } from "./audio/context.js";
 
-const APP_VERSION = "1.0.0";
+const APP_VERSION = "1.1.0";
 const $app = document.getElementById("app");
 const $sheet = document.getElementById("sheet");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -188,6 +188,9 @@ async function settingsSheet() {
     <button class="btn wide" data-exp>백업 파일 만들기</button>
     <label class="btn wide">백업에서 복원<input type="file" accept=".json,application/json" hidden data-imp></label>
     <p class="note">백업에는 과제·연습 기록·악보·음원이 들어감(동영상은 이름만). iPhone은 오래 쓰지 않은 웹 데이터를 지울 수 있어 가끔 백업해 두길 권함</p>
+    <h3 class="sub-title">FRET LAB으로 연습 기록 보내기</h3>
+    <div class="row wrap"><button class="btn" data-lcopy>기록 복사</button><button class="btn" data-lfile>기록 파일 저장</button></div>
+    <p class="note">곡별 날짜·연습시간·횟수만 보냄(악보·음원 없음). FRET LAB 데이터 관리 → 레슨 기록 가져오기에 붙여 넣거나 파일을 고르면 Free practice로 기록됨. 여러 번 가져와도 같은 곡·같은 날은 덮어써서 시간이 두 번 더해지지 않음</p>
     <dl class="info"><dt>사용 중인 저장 공간</dt><dd>${est ? `${mb(est.usage || 0)}` : "확인 안 됨"}</dd><dt>앱 버전</dt><dd>${APP_VERSION}</dd></dl>
     <p class="note">드럼 녹음: Pearl Master Studio Pack 1 by enoe (CC BY 3.0) · PDF 표시: pdf.js (Apache-2.0)</p>`;
   body.querySelector("[data-exp]").onclick = async e => {
@@ -204,6 +207,27 @@ async function settingsSheet() {
       }
     } catch (err) { toast("백업 실패: " + (err.message || err), 4000); }
     b.disabled = false; b.textContent = "백업 파일 만들기";
+  };
+  const lessonJson = async () => {
+    const data = practiceExport(await DB.listSongs());
+    if (!data.songs.length) { toast("보낼 연습 기록이 없음"); return null; }
+    return { text: JSON.stringify(data), n: data.songs.reduce((a, s) => a + s.practice.length, 0) };
+  };
+  body.querySelector("[data-lcopy]").onclick = async () => {
+    const d = await lessonJson(); if (!d) return;
+    try { await navigator.clipboard.writeText(d.text); toast(`복사함 · 기록 ${d.n}건 · FRET LAB에 붙여 넣으면 됨`, 3500); }
+    catch (_) { toast("복사가 막힘 · 기록 파일 저장을 쓰면 됨", 3500); }
+  };
+  body.querySelector("[data-lfile]").onclick = async () => {
+    const d = await lessonJson(); if (!d) return;
+    const name = `lesson-practice-${todayStr()}.json`;
+    const file = new File([d.text], name, { type: "application/json" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: name }); } catch (_) {}
+    } else {
+      const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    }
   };
   body.querySelector("[data-imp]").onchange = async e => {
     const f = e.target.files[0]; if (!f) return;

@@ -32,6 +32,7 @@ button, .btn, .tbtn, select, .toggle, label.btn { touch-action: manipulation; us
 .total .big { font-size: 34px; font-weight: 800; margin: 6px 0 2px; }
 .total .hint { color: var(--dim); font-size: 13px; }
 .sec-title { font-size: 15px; color: var(--dim); margin: 24px 0 10px; font-weight: 700; }
+.sub-title { font-size: 14px; color: var(--dim); margin: 18px 0 2px; font-weight: 700; }
 .folder { border: 1px solid var(--line); border-radius: 14px; margin-bottom: 10px; background: var(--bg2); overflow: hidden; }
 .folder-head { width: 100%; display: flex; align-items: center; gap: 8px; padding: 14px; background: transparent; border: 0; text-align: left; cursor: pointer; }
 .caret { color: var(--dim); transition: transform .15s; }

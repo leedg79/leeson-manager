@@ -1,5 +1,5 @@
 // 오프라인 지원: 앱 파일을 미리 저장해 두고, 버전이 바뀌면 새로 받음
-const CACHE = "lesson-manager-1.0.0";
+const CACHE = "lesson-manager-1.1.0";
 const FILES = [
   "./", "./index.html", "./manifest.webmanifest", "./css/app.css",
   "./js/app.js", "./js/core.js", "./js/db.js", "./js/viewer.js", "./js/genres.js",

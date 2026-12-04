@@ -82,3 +82,12 @@ export function summary(song) {
 }
 
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+// FRET LAB으로 보낼 연습 기록(곡별 날짜 합계만, 악보·음원 없음)
+// { app: "lesson-manager-practice", v: 1, exported, songs: [{ id, title, date, practice: [{ day, sec, n }] }] }
+export function practiceExport(songs, now = new Date()) {
+  const list = songs
+    .filter(s => (s.practice || []).some(p => (p.sec || 0) > 0))
+    .map(s => ({ id: s.id, title: s.title, date: s.date, practice: (s.practice || []).filter(p => (p.sec || 0) > 0).map(p => ({ day: p.day, sec: Math.round(p.sec), n: p.n || 0 })) }));
+  return { app: "lesson-manager-practice", v: 1, exported: now.toISOString(), songs: list };
+}
